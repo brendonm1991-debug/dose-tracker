@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="ocean">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dose Tracker App – Free Peptide Dose &amp; Vial Tracker</title>
+<meta name="description" content="Log doses, track what's left in each vial, rotate injection sites and get Calendar reminders. Free, no sign-up, works offline.">
+<link rel="canonical" href="https://tracker.provexalabs.co.uk/app/">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dose Tracker">
+<meta name="theme-color" content="#061215">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0b;--s1:#141416;--s2:#1c1c1f;--line:rgba(255,255,255,.075);--ink:#f2f2f3;--mute:#8e8e95;--acc:#ff6a3d;--accink:#fff;--soft:rgba(255,106,61,.13);--hero:linear-gradient(155deg,#2a130b 0%,#161010 70%);--heroline:rgba(255,106,61,.28);--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+[data-skin=ocean]{--bg:#050b0d;--s1:#0c1619;--s2:#132126;--line:rgba(160,240,235,.08);--ink:#ecf7f7;--mute:#86a0a4;--acc:#2fd3c1;--accink:#02201d;--soft:rgba(47,211,193,.12);--hero:linear-gradient(155deg,#0d2f2d 0%,#0a1a1d 72%);--heroline:rgba(47,211,193,.3)}
+[data-skin=glacier]{color-scheme:light;--bg:#f2f2f7;--s1:#fff;--s2:#f2f3f7;--line:rgba(0,0,0,.07);--ink:#111216;--mute:#6c6f7a;--acc:#2f5bff;--accink:#fff;--soft:rgba(47,91,255,.09);--hero:linear-gradient(155deg,#eaf0ff 0%,#fff 75%);--heroline:rgba(47,91,255,.2);--ok:#0f9d63;--warn:#b7791f;--bad:#dc3c3c}
+[data-skin=mono]{--bg:#000;--s1:#111;--s2:#1a1a1a;--line:rgba(255,255,255,.09);--ink:#fff;--mute:#8d8d8d;--acc:#fff;--accink:#000;--soft:rgba(255,255,255,.08);--hero:linear-gradient(155deg,#1d1d1d 0%,#0d0d0d 75%);--heroline:rgba(255,255,255,.16)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+h1{font-size:28px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.025em}
+h2{font-size:12.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:22px 4px 8px;display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}
+h2 button{font-size:13px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--acc);background:none;border:0;padding:4px 0}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px}
+.mute{color:var(--mute)}.small{font-size:13px}
+h1,h2,.li b,.vc b,.hero .name,.row b{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#app{max-width:540px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 100px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;min-height:40px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px}
+.brand small{display:block;font-size:11px;font-weight:500;color:var(--mute);margin-top:1px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:var(--accink);flex:none}
+.logo svg{width:17px;height:17px}
+.iconbtn{width:36px;height:36px;border-radius:50%;border:0;background:var(--s2);display:grid;place-items:center;color:var(--ink)}
+.iconbtn svg{width:18px;height:18px}
+.btn{border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:600;font-size:15px;background:var(--acc);color:var(--accink);display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn.ghost{background:var(--s2);color:var(--ink)}
+.btn.wide{width:100%}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 40%,transparent)}
+.chip{border:1px solid var(--line);background:var(--s2);border-radius:999px;padding:6px 12px;min-height:34px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.chips::-webkit-scrollbar{display:none}.chips>*{flex:none}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1}
+.list>*+*{border-top:1px solid var(--line)}
+.card.list{padding:2px 14px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:inherit;min-height:52px}
+.list>.li:first-child{border-top:0}
+.li b{font-weight:600;font-size:15px}
+.li .small{font-size:12.5px}
+.bullet{width:9px;height:9px;border-radius:50%;flex:none}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--s2);color:var(--mute)}
+.tag svg{width:11px;height:11px}
+.tag.warn{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.sample{font-size:12.5px;color:var(--mute);background:var(--s1);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+.empty{text-align:center;padding:18px 8px;color:var(--mute);font-size:13px}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+
+.greet{display:flex;justify-content:space-between;align-items:flex-end;margin:2px 0 14px}
+.greet p{margin:0 0 2px;font-size:13px;color:var(--mute);font-weight:500}
+.hero{background:var(--hero);border:1px solid var(--heroline);border-radius:20px;padding:16px;position:relative;overflow:hidden}
+.hero .lbl{font-size:11.5px;font-weight:600;color:var(--acc);text-transform:uppercase;letter-spacing:.07em}
+.hero .name{font-size:17px;font-weight:600;margin-top:3px;padding-right:84px;overflow-wrap:break-word}
+.hero .big{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.035em;margin:12px 0 6px}
+.hero .sub{font-size:13px;color:var(--mute);font-weight:500}
+.hero .hb{margin-top:14px;min-height:44px}
+.hero .lbl{padding-right:84px}
+.ring{position:absolute;right:16px;top:16px;width:66px;height:66px;color:var(--acc)}
+.ring text{font-weight:700;fill:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;padding:12px 0}
+.stats>div{padding:0 12px}
+.stats>div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font-size:21px;font-weight:700;letter-spacing:-.025em;line-height:1.15;white-space:nowrap}
+.stats span{font-size:11.5px;color:var(--mute);font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px}
+.tile b{display:block;font-size:17px!important;font-weight:700;white-space:nowrap}
+.tile span{font-size:11px;color:var(--mute)}
+.shelf{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:1px 16px 4px;scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.vc{flex:none;width:136px;scroll-snap-align:start;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:left;color:var(--ink);display:flex;flex-direction:column}
+.vc svg.v{width:34px;height:50px;display:block;margin-bottom:8px}
+.vc b{display:block;font-size:14px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc .amt{font-size:12px;color:var(--mute)}
+.bar{height:4px;border-radius:2px;background:var(--s2);overflow:hidden;margin:8px 0 7px}
+.bar i{display:block;height:100%;border-radius:2px}
+.vc .tags{display:flex;gap:4px;flex-wrap:wrap;min-height:20px}
+.addcard{flex:none;width:96px;border:1px dashed var(--line);border-radius:16px;background:none;color:var(--mute);font-weight:600;font-size:13px;scroll-snap-align:start}
+.spark{width:100%;height:56px;display:block;margin-top:6px}
+
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:540px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:4px 6px 2px}
+.tab{border:0;background:none;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--mute);letter-spacing:0}
+.tab svg{width:23px;height:23px}
+.tab.on{color:var(--acc)}
+.plus{justify-self:center;width:50px;height:50px;border-radius:50%;border:0;background:var(--acc);color:var(--accink);display:grid;place-items:center;box-shadow:0 6px 18px -6px color-mix(in srgb,var(--acc) 80%,transparent)}
+.plus svg{width:24px;height:24px}
+
+#sheet{position:fixed;inset:0;z-index:10;display:none}
+#sheet.open{display:block}
+#sheet .bk{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+#sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:20px 20px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom) + 18px);max-width:540px;margin:0 auto;animation:up .26s cubic-bezier(.2,.8,.2,1);border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--s2);margin:0 auto 10px}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.shead h1{font-size:22px}
+label,.lab{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin:14px 2px 6px}
+input,select,textarea{width:100%;font-size:16px;font-weight:500;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.inu{position:relative}.inu span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:500;font-size:14px;pointer-events:none}
+.inu input{padding-right:56px}
+.seg{display:flex;background:var(--s2);border-radius:11px;padding:3px;gap:2px;min-height:46px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:38px;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button.on{background:var(--acc);color:var(--accink)}
+.cols{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.callout{background:var(--soft);border:1px solid var(--heroline);border-radius:16px;padding:14px;margin-top:14px}
+.callout .k{font-size:11.5px;font-weight:600;color:var(--acc);text-transform:uppercase;letter-spacing:.07em}
+.callout b{display:block;font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.03em;margin:4px 0 3px}
+.callout .d{font-size:13px;color:var(--mute);font-weight:500}
+.sites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.site{border:1px solid var(--line);background:var(--s1);border-radius:11px;min-height:50px;padding:6px 7px;text-align:left;font-weight:600;font-size:12.5px;color:var(--ink);line-height:1.2}
+.site small{display:block;font-size:10.5px;color:var(--mute);font-weight:500;margin-top:2px}
+.site.on{border-color:var(--acc);background:var(--soft)}
+.site.sug{border-style:dashed;border-color:var(--acc)}.site.sug small{color:var(--acc);font-weight:600}
+.vpick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.vpick button{flex:none;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--s1);border-radius:11px;padding:8px 12px;min-height:42px;font-weight:600;font-size:14px;color:var(--ink)}
+.vpick button.on{border-color:var(--acc);background:var(--soft)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:13.5px;z-index:30;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vgrid .vc{width:auto}
+@media(max-width:360px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sites{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chart{width:100%;height:180px;display:block}
+.pct{display:flex;align-items:baseline;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+.pct b{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.pct span{font-size:12.5px;color:var(--mute)}
+.syr{height:22px;border-radius:7px;background:var(--s1);border:1px solid var(--line);position:relative;overflow:hidden;margin-top:12px}
+.syr i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:6px}
+.ticks{display:flex;justify-content:space-between;font-size:10.5px;font-weight:600;color:var(--mute);margin-top:4px}
+.wchart{width:100%;height:140px;display:block}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.moods button{border:1px solid var(--line);background:var(--s2);border-radius:11px;min-height:50px;font-weight:700;font-size:16px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.moods button small{font-size:10px;color:var(--mute);font-weight:600}
+.moods button.on{border-color:var(--acc);background:var(--soft)}
+.skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.skin{border:1.5px solid var(--line);border-radius:14px;padding:6px;text-align:center;background:var(--s1);color:var(--ink)}
+.skin.on{border-color:var(--acc)}
+.skin .pv{height:44px;border-radius:9px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;margin-bottom:6px}
+.skin .pv i{display:block;height:12px;border-radius:4px;width:70%}
+.skin .pv u{display:block;height:5px;border-radius:3px;width:45%;opacity:.5}
+.skin b{font-size:12.5px;font-weight:600}
+.skin span{display:none}
+.welcome{min-height:calc(100vh - 60px);display:flex;flex-direction:column;justify-content:center;gap:6px}
+.welcome .logo{width:52px;height:52px;border-radius:14px}
+.welcome .logo svg{width:28px;height:28px}
+.welcome h1{font-size:34px;margin-top:10px}
+.status{display:flex;gap:10px;align-items:flex-start}
+.status .bullet{margin-top:6px}
+.pwr{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.set{padding:0 14px}
+.set>*{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px}
+.set>*+*{border-top:1px solid var(--line)}
+
+.hero .big,.stats b,.callout b,.pct b,.tile b,.amt,.ticks,.ring text{font-variant-numeric:tabular-nums}
+/* depth instead of outlines */
+.card,.vc,.tile{border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+[data-skin=glacier] .card,[data-skin=glacier] .vc,[data-skin=glacier] .tile{border:0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05)}
+[data-skin=glacier]{--s2:#e8e9ef;--ok:#0a7a4c;--warn:#8a5a12}
+#sheet .pn{background:var(--s1);box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+#sheet .pn input,#sheet .pn select,#sheet .pn textarea,#sheet .pn .site,#sheet .pn .vpick button{background:var(--s2)}
+.grab{background:var(--mute);opacity:.35}
+.iconbtn{width:40px;height:40px;background:var(--s1);box-shadow:0 0 0 1px var(--line)}
+/* one selected style */
+.chip.on{background:var(--soft);color:var(--acc);border-color:var(--acc)}
+.seg button.on{background:var(--s1);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+[data-skin=glacier] .seg button.on{background:#fff}
+/* density */
+.hero{padding:14px}.hero .big{font-size:34px;margin:8px 0 4px}.hero .hb{min-height:42px;margin-top:12px}
+.ring{width:56px;height:56px;top:14px;right:14px}.hero .name,.hero .lbl{padding-right:70px}
+h2{margin:18px 4px 6px}label,.lab{margin:12px 2px 5px}
+input,select,.seg,.btn{min-height:44px}
+/* vial cards */
+.vc .amt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vgrid .vc{min-height:150px;justify-content:space-between}
+.chips,.vpick{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
+.stats span{white-space:nowrap;font-size:11px}
+.tile span{display:block;line-height:1.25}
+/* mono stays monochrome */
+[data-skin=mono] .vc svg.v,[data-skin=mono] .bar i,[data-skin=mono] .bullet,[data-skin=mono] .chart,[data-skin=mono] .spark,[data-skin=mono] .pct b{filter:grayscale(1) brightness(1.25)}
+[data-skin=mono] h2 button{text-decoration:underline;text-underline-offset:3px}
+/* tap targets */
+h2 button{padding:10px 0;margin:-10px 0}
+.chip{min-height:38px}.li .chip{min-height:40px;padding:6px 14px}
+.del{border:0;background:none;color:var(--mute);min-width:40px;height:40px;border-radius:10px;font-weight:600;font-size:13px}
+.del svg{width:16px;height:16px}
+.del.sure{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);padding:0 10px}
+select{padding-left:12px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.sample{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;padding:6px 6px 6px 12px;border-style:solid}
+.sample button{border:0;background:var(--soft);color:var(--acc);font-weight:600;font-size:12.5px;border-radius:8px;padding:6px 10px;min-height:32px}
+</style>
+</head>
+<body>
+<main id="app"><div id="view"><p class="mute">Loading…</p></div></main>
+
+<nav id="nav"><div class="in" id="tabs"></div></nav>
+
+<div id="sheet" role="dialog" aria-modal="true"><div class="bk" id="bk"></div><div class="pn" id="pn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ============ core ============ */
+const KEY='vialo.v2',OLD='vialo.v1',H=3600e3,D=24*H,VER=2;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{let x=String(v??'').trim().replace(/\s/g,'');if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x))x=x.replace(/,/g,'');else x=x.replace(',','.');if(!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(x))return NaN;const n=parseFloat(x);return isFinite(n)?n:NaN};
+const fmt=(n,d=2)=>isFinite(n)?(+n).toLocaleString('en-GB',{maximumFractionDigits:d}):'–';
+const localISO=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const dstr=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const tm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const tstr=t=>new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()*1e4+d.getMonth()*100+d.getDate()};
+const COL=['#ff6a3d','#4f9bff','#f2c14e','#a98bff','#22d3c2','#ff7a9c','#9be15d','#8e9bb0'];
+const OTHER='Other (type the name)';
+const PRE=[[OTHER,24,'mg'],['Semaglutide',168,'mg'],['Tirzepatide',120,'mg'],['Retatrutide',144,'mg'],['BPC-157',4,'mcg'],['TB-500',48,'mcg'],['Ipamorelin',2,'mcg'],['CJC-1295 (no DAC)',0.5,'mcg'],['GHK-Cu',4,'mg'],['HGH (somatropin)',3,'IU'],['HCG',33,'IU'],['Testosterone cypionate',192,'mg'],['Testosterone enanthate',108,'mg']];
+const SITES=['Belly left','Belly right','Thigh left','Thigh right','Arm left','Arm right','Glute left','Glute right'];
+const SKINS=[['ocean','Ocean','Deep teal, calm and cool','#061215','#22d3c2','#effbfb'],['ember','Ember','Black and fiery orange','#0b0b0d','#ff5b37','#f6f6f8'],['glacier','Glacier','Clean white and cobalt','#f1f3f8','#2563ff','#0d1220'],['mono','Mono','Pure black and white','#000000','#ffffff','#ffffff']];
+const MOODS=['Rough','Low','OK','Good','Great'];
+const TAGS=['Nausea','Low appetite','Tired','Headache','Bloating','Poor sleep','Sore site','Great energy'];
+
+/* ============ storage: localStorage + IndexedDB mirror ============ */
+const idb={db:null,
+  open(){return new Promise(r=>{try{const q=indexedDB.open('vialo',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r(this.db)};q.onerror=()=>r(null)}catch(e){r(null)}})},
+  async get(){const db=this.db||await this.open();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('kv').objectStore('kv').get(KEY);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})},
+  async set(v){const db=this.db||await this.open();if(!db)return false;return new Promise(r=>{try{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,KEY);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})}};
+let inFrame=false;try{inFrame=window.self!==window.top}catch(e){inFrame=true}
+const store={ls:true,idb:false,persisted:false,last:0};
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function blank(){return {v:VER,vials:[],doses:[],weights:[],checks:[],set:{skin:'ocean',wu:'kg',lead:0,discreet:true},tab:'home',sel:null,range:'1M',savedAt:0,started:false}}
+function migrate(o){if(!o||typeof o!=='object'||!Array.isArray(o.vials))return null;
+  const b=blank();const s={...b,...o,set:{...b.set,...(o.set||{})}};
+  for(const k of ['doses','weights','checks'])if(!Array.isArray(s[k]))s[k]=[];
+  if(Array.isArray(o.notes))for(const n of o.notes)s.checks.push({id:n.id||uid(),t:n.t,mood:0,tags:[],text:n.text});
+  delete s.notes;delete s.calcOld;
+  s.vials=s.vials.filter(v=>v&&v.id).map(v=>({unit:'mg',active:true,mixed:v.reset||null,shelf:28,water:0,reset:0,color:COL[0],...v,total:+v.total||0,dose:+v.dose||0,every:+v.every||7,hl:+v.hl||24}));
+  s.doses=s.doses.filter(d=>d&&d.vid&&isFinite(d.t)&&+d.mg>0);
+  if(o.v!==VER){s.v=VER;s.started=s.started||s.vials.length>0||o.sample}
+  if(!['home','protocol','calc','health','me'].includes(s.tab))s.tab='home';
+  if(!['1W','1M','3M','ALL'].includes(s.range))s.range='1M';
+  if(!s.draft||typeof s.draft!=='object'||!Array.isArray(s.draft.tags))s.draft={mood:0,tags:[]};
+  if(!s.calc||typeof s.calc!=='object'||![30,50,100].includes(s.calc.syr)||!['mg','mcg','IU'].includes(s.calc.unit))s.calc={mg:5,ml:2,dose:250,unit:'mcg',syr:100};
+  if(!['mg','IU'].includes(s.calc.vu))s.calc.vu='mg';if(!(num(s.calc.ipm)>0))s.calc.ipm=3;
+  for(const v of s.vials)if(!['mg','mcg','IU'].includes(v.unit))v.unit='mg';
+  if(!SKINS.some(k=>k[0]===s.set.skin))s.set.skin='ocean';if(!['kg','lb'].includes(s.set.wu))s.set.wu='kg';if(![0,15,60].includes(+s.set.lead))s.set.lead=0;if(typeof s.set.discreet!=='boolean')s.set.discreet=true;
+  s.weights=s.weights.filter(w=>w&&isFinite(w.t)&&+w.kg>0);s.checks=s.checks.filter(c=>c&&isFinite(c.t));for(const c of s.checks)if(!Array.isArray(c.tags))c.tags=[];
+  return s}
+let S=blank(),saveT=0;
+async function load(){
+  const a=migrate(lsGet(KEY)),b=migrate(await idb.get()),c=migrate(lsGet(OLD));
+  const pick=[a,b].filter(Boolean).sort((x,y)=>(y.savedAt||0)-(x.savedAt||0))[0];
+  S=pick||c||blank();store.idb=!!idb.db;
+  if(S.started&&(!a||(b&&(b.savedAt||0)>(a.savedAt||0))||(!a&&!b&&c))){dirty=true;saveNow()}
+  try{if(navigator.storage&&navigator.storage.persist){store.persisted=await navigator.storage.persisted();if(!store.persisted&&S.started)store.persisted=await navigator.storage.persist()}}catch(e){}
+}
+function saveNow(){const cur=lsGet(KEY);if(cur&&(cur.savedAt||0)>(S.savedAt||0)&&!dirty)return;dirty=false;S.savedAt=Date.now();const txt=JSON.stringify(S);
+  try{localStorage.setItem(KEY,txt);store.ls=localStorage.getItem(KEY)===txt}catch(e){store.ls=false}
+  idb.set(JSON.parse(txt)).then(ok=>{store.idb=ok});store.last=S.savedAt}
+function save(){dirty=true;clearTimeout(saveT);saveT=setTimeout(saveNow,150)}
+let dirty=false;
+function freshen(){const o=migrate(lsGet(KEY));if(o&&(o.savedAt||0)>(S.savedAt||0)){const keep={tab:S.tab,sel:S.sel,range:S.range};S=Object.assign(o,keep);if(!$('#sheet').classList.contains('open'))render();return true}return false}
+addEventListener('storage',e=>{if(e.key===KEY)freshen()});
+addEventListener('pagehide',()=>{if(dirty)saveNow()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)saveNow()});
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2000)};
+
+/* ============ helpers ============ */
+const vById=id=>S.vials.find(v=>v.id===id);
+const vd=v=>S.doses.filter(d=>d.vid===v.id).sort((a,b)=>a.t-b.t);
+const used=v=>vd(v).filter(d=>(d.c||d.t)>=(v.reset||0)).reduce((s,d)=>s+ +d.mg,0);
+const left=v=>Math.max(0,v.total-used(v));
+const conc=v=>v.water>0&&v.total>0?v.total/v.water:0;
+const units=(v,mg)=>conc(v)?mg/conc(v)*100:0;
+const dosesLeft=v=>v.dose>0?Math.floor(left(v)/v.dose+1e-9):0;
+const showDose=(mg,u)=>u==='mcg'?fmt(mg*1000,1)+' mcg':u==='IU'?fmt(mg,2)+' IU':fmt(mg,3)+' mg';
+const bu=v=>v&&v.unit==='IU'?'IU':'mg';
+const toMg=(x,u)=>u==='mcg'?x/1000:x;
+const fromMg=(mg,u)=>u==='mcg'?+(mg*1000).toFixed(3):+(+mg).toFixed(4);
+const active=()=>S.vials.filter(v=>v.active!==false);
+const lastDose=v=>{const d=vd(v);return d.length?d[d.length-1]:null};
+const nextDue=v=>{const l=lastDose(v);return l?l.t+v.every*D:null};
+function span(ms){ms=Math.abs(ms);const d=Math.floor(ms/D),h=Math.floor(ms%D/H),m=Math.floor(ms%H/6e4);return d?d+'d '+h+'h':h?h+'h '+m+'m':m+'m'}
+function dueText(v){const n=nextDue(v);if(n===null)return {t:'Not started',cls:''};const ms=n-Date.now();if(ms>0)return {t:'in '+span(ms),cls:''};if(ms>-3*H)return {t:'Due now',cls:'now'};return {t:'Overdue '+span(ms),cls:'late'}}
+function mixedDays(v){return v.mixed?Math.floor((Date.now()-v.mixed)/D):null}
+function vialTags(v){const t=[];if(v.active===false)t.push(['Paused','']);
+  const dl=dosesLeft(v);if(v.total>0&&left(v)<=0)t.push(['Empty','bad']);else if(v.dose>0&&dl<=2)t.push([dl+' left','warn']);
+  const md=mixedDays(v);if(md!==null&&v.water>0){if(md>=v.shelf)t.push(['Mixed '+md+'d','bad']);else if(md>=v.shelf-5)t.push(['Mixed '+md+'d','warn'])}
+  return t}
+function siteSuggest(){const last={};for(const d of S.doses)if(d.site)last[d.site]=Math.max(last[d.site]||0,d.t);return SITES.slice().sort((a,b)=>(last[a]||0)-(last[b]||0))[0]}
+function siteLast(s){let m=0;for(const d of S.doses)if(d.site===s&&d.t>m)m=d.t;return m}
+function adherence(){const now=Date.now(),w0=now-30*D;let exp=0,got=0;
+  for(const v of active()){const ds=vd(v);if(!ds.length)continue;const f=ds[0].t,step=v.every*D;
+    let k=Math.max(0,Math.ceil((w0-f)/step));for(let t=f+k*step;t<=now;t+=step)exp++;
+    got+=ds.filter(d=>d.t>=w0-step*.5).length}
+  return exp?Math.min(100,Math.round(got/exp*100)):null}
+function wConv(kg){return S.set.wu==='lb'?kg*2.20462:kg}
+function wUnit(){return S.set.wu==='lb'?'lb':'kg'}
+
+function vialSVG(v,w=34,h=50){const f=v.total>0?Math.min(1,left(v)/v.total):0,top=24,bot=74,y=bot-(bot-top)*f,id='g'+v.id;
+  return `<svg class="v" viewBox="0 0 56 80" width="${w}" height="${h}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${v.color}" stop-opacity=".75"/><stop offset=".5" stop-color="${v.color}"/><stop offset="1" stop-color="${v.color}" stop-opacity=".7"/></linearGradient><clipPath id="c${id}"><path d="M15 20h26v48a8 8 0 0 1-8 8H23a8 8 0 0 1-8-8z"/></clipPath></defs>
+  <rect x="16" y="2" width="24" height="10" rx="3.5" fill="#b7bcc6"/><rect x="16" y="2" width="24" height="4" rx="2" fill="#fff" opacity=".35"/><rect x="18" y="11" width="20" height="6" rx="1" fill="#7b818c"/>
+  <path d="M14 18h28v50a9 9 0 0 1-9 9H23a9 9 0 0 1-9-9z" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".28" stroke-width="2"/>
+  <g clip-path="url(#c${id})"><rect x="14" y="${y.toFixed(1)}" width="28" height="${(80-y).toFixed(1)}" fill="url(#${id})"/><rect x="14" y="${y.toFixed(1)}" width="28" height="2.5" fill="#fff" opacity=".35"/></g>
+  <rect x="18" y="23" width="3.5" height="44" rx="1.75" fill="#fff" opacity=".22"/></svg>`}
+
+/* ============ icons ============ */
+const I={home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="currentColor"/>',
+ vial:'<path d="M8 2.5h8M9 2.5v5L4.8 17a3 3 0 0 0 2.7 4.3h9a3 3 0 0 0 2.7-4.3L15 7.5v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.6 14h10.8l1.6 3.6a2 2 0 0 1-1.8 2.7H6.8A2 2 0 0 1 5 17.6z" fill="currentColor"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="6.5" width="8" height="3.5" rx="1" fill="currentColor"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/><circle cx="9" cy="17.5" r="1.2" fill="currentColor"/><circle cx="12" cy="17.5" r="1.2" fill="currentColor"/><circle cx="15" cy="17.5" r="1.2" fill="currentColor"/>',
+ health:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="currentColor"/>',
+ me:'<circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0z" fill="currentColor"/>',
+ gear:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ drop:'<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z" fill="currentColor"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ scale:'<path d="M4 20h16M6 20l2-12h8l2 12M12 4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ close:'<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'};
+const ic=(k,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${I[k]}</svg>`;
+const LOGO='<svg viewBox="0 0 24 24"><path d="M8.5 2.5h7M9.5 2.5v4.2L5.6 16a3.4 3.4 0 0 0 3.1 4.8h6.6a3.4 3.4 0 0 0 3.1-4.8l-3.9-9.3V2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 13.5h9.2l1.4 3.2a1.9 1.9 0 0 1-1.7 2.6H7.7A1.9 1.9 0 0 1 6 16.7z" fill="currentColor"/></svg>';
+const TABS=[['home','Home','home'],['protocol','Vials','vial'],['+'],['calc','Calculator','calc'],['health','Health','health']];
+function renderTabs(){const n=$('#nav');n.style.display=S.started?'':'none';$('#tabs').innerHTML=TABS.map(([k,l,i])=>k==='+'?`<button class="plus" id="plus" aria-label="Log a dose"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`:`<button class="tab ${S.tab===k?'on':''}" data-tab="${k}" aria-label="${l}">${ic(i)}${l}</button>`).join('')}
+const header=(title,right)=>`<div class="top"><div class="brand"><span class="logo">${LOGO}</span><span style="line-height:1.15">Dose Tracker<small>by Provexa</small></span></div>${right??(S.tab==='me'?`<button class="iconbtn" data-tab="home" aria-label="Close settings">${ic('close',16)}</button>`:`<button class="iconbtn" data-tab="me" aria-label="Settings">${ic('gear',18)}</button>`)}</div>${title?`<h1 style="margin-bottom:4px">${title}</h1>`:''}`;
+const sampleNote=()=>S.sample?`<div class="sample"><span>Viewing sample data</span><button id="clr">Clear and start mine</button></div>`:'';
+
+/* ============ views ============ */
+function welcome(){return `<div class="welcome"><span class="logo">${LOGO}</span><div class="small mute" style="font-weight:600;margin-top:8px">Dose Tracker · by Provexa</div><h1>Every dose,<br>every vial,<br>sorted.</h1>
+  <p class="mute" style="font-size:15px;margin:4px 0 10px">Log doses, see what's left in each vial, get exact syringe units and watch your levels, all in one place. Everything stays on your phone.</p>
+  <div class="lab" style="margin-top:4px">Pick your look</div><div class="skins">${skinCards()}</div>
+  <button class="btn wide" style="margin-top:16px" id="go-own">Set up my first vial</button>
+  <button class="btn ghost wide" style="margin-top:10px" id="go-sample">Explore with sample data</button></div>`}
+
+function home(){
+  const now=Date.now(),act=active(),started=act.filter(v=>nextDue(v)!==null).sort((a,b)=>nextDue(a)-nextDue(b));
+  const nx=started[0]||act[0];
+  const hr=new Date().getHours(),g=hr<5?'Good evening':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+  let hero='';
+  if(nx){const n=nextDue(nx),dt=dueText(nx),l=lastDose(nx);const frac=l?Math.min(1,Math.max(0,(now-l.t)/(nx.every*D))):0;const C=2*Math.PI*38;
+    hero=`<div class="hero"><svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="7"/><circle cx="46" cy="46" r="38" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*frac).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 46 46)"/></svg>
+    <div class="lbl">${n===null?'Ready to start':dt.cls?'Your dose is due':'Next dose'}</div><div class="name">${esc(nx.name)}</div>
+    <div class="big">${n===null?'Log dose 1':dt.cls==='now'?'Now':dt.cls==='late'?span(n-now)+' late':span(n-now)}</div>
+    <div class="sub">${n!==null?tstr(n)+' · ':''}${showDose(nx.dose,nx.unit)}${conc(nx)?' · '+fmt(units(nx,nx.dose),1)+' units':''}</div>
+    <button class="btn wide hb" data-log="${nx.id}">${ic('drop',17)}Log this dose</button></div>`}
+  else if(S.vials.length)hero=`<div class="hero"><div class="lbl">All vials paused</div><div class="big" style="font-size:34px">Nothing scheduled</div><div class="sub">Resume a vial to restart its countdown.</div><button class="btn wide hb" data-tab="protocol">Go to my vials</button></div>`;
+  else hero=`<div class="hero"><div class="lbl">Welcome</div><div class="big" style="font-size:34px">Add your first vial</div><div class="sub">It takes 30 seconds. Then the app counts down to every dose.</div><button class="btn wide hb" id="addv">Add a vial</button></div>`;
+  const wk=S.doses.filter(d=>d.t>now-7*D).length,ad=adherence();
+  const ws=[...S.weights].sort((a,b)=>a.t-b.t),wch=ws.length>1?wConv(ws[ws.length-1].kg)-wConv(ws[0].kg):null;
+  const todays=act.map(v=>({v,n:nextDue(v)})).filter(o=>o.n!==null&&dayKey(o.n)<=dayKey(now)).sort((a,b)=>a.n-b.n);
+  const doneToday=S.doses.filter(d=>dayKey(d.t)===dayKey(now)).sort((a,b)=>a.t-b.t);
+  const main=vById(S.sel)&&vd(vById(S.sel)).length?vById(S.sel):started[0];
+  return header('')+`
+  <div class="greet"><div><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p><h1>${g}</h1></div></div>
+  ${sampleNote()}${hero}
+  ${!S.set.remDone&&act.some(v=>nextDue(v)!==null)?`<div class="sample" style="margin:10px 0 0"><span>Get an alert when each dose is due</span><button id="rem-all">Set up reminders</button></div>`:''}
+  <div class="card stats"><div><b>${wk}</b><span>this week</span></div><div><b style="color:${ad===null?'inherit':ad>=90?'var(--ok)':ad>=70?'var(--warn)':'var(--bad)'}">${ad===null?'–':ad+'%'}</b><span>on schedule</span></div><div><b>${wch===null?'–':(wch>0?'+':wch<0?'−':'')+fmt(Math.abs(wch),1)}</b><span>${wUnit()} change</span></div></div>
+  <h2>Today</h2><div class="card list">${todays.map(({v,n})=>{const dt=dueText(v);return `<div class="li"><span class="bullet" style="background:${v.color}"></span><div class="grow"><b>${esc(v.name)}</b><div class="small mute">${showDose(v.dose,v.unit)} · ${dt.cls?'<b style="color:var(--acc)">'+dt.t+'</b>':tm(n)}</div></div><button class="chip" data-log="${v.id}">Log</button></div>`}).join('')}
+  ${doneToday.map(d=>{const v=vById(d.vid);return `<div class="li"><span class="bullet" style="background:var(--ok)"></span><div class="grow"><b>${esc(v?v.name:'Removed vial')}</b><div class="small mute">${showDose(d.mg,v?v.unit:'mg')} at ${tm(d.t)}${d.site?' · '+d.site:''}</div></div><span class="tag ok">${ic('check',14)}Done</span></div>`}).join('')}
+  ${!todays.length&&!doneToday.length?`<div class="empty"><b>Nothing due today</b>${started.length?'Next up: '+esc(started[0].name)+', '+tstr(nextDue(started[0])):'Log a dose to start your schedule.'}</div>`:''}</div>
+  <h2>Your vials <button data-tab="protocol">See all</button></h2>
+  <div class="shelf">${S.vials.map(vialCard).join('')}<button class="addcard" id="addv">+ Add<br>vial</button></div>
+  ${main?`<h2>Levels <button data-tab="protocol">Open</button></h2><button class="card" data-tab="protocol" style="display:block;width:100%;text-align:left;color:inherit;font:inherit"><div class="row"><span class="bullet" style="background:${main.color}"></span><b class="grow">${esc(main.name)}</b><span class="tag" id="sparkpct"></span></div><svg class="spark" id="spark" data-v="${main.id}" aria-hidden="true"></svg></button>`:''}`;
+}
+function vialCard(v){const f=v.total>0?left(v)/v.total:0,tg=vialTags(v);
+  return `<button class="vc" data-vial="${v.id}" style="${v.active===false?'opacity:.55':''}">${vialSVG(v)}<b>${esc(v.name)}</b><div class="amt">${fmt(left(v),2)} / ${fmt(v.total,2)} ${bu(v)} left</div><div class="bar"><i style="width:${(f*100).toFixed(1)}%;background:${v.color}"></i></div><div class="tags">${tg.length?tg.map(([t,c])=>`<span class="tag ${c}">${t}</span>`).join(''):`<span class="tag">${dosesLeft(v)} doses left</span>`}</div></button>`}
+
+function protocol(){
+  let sel=vById(S.sel)||S.vials[0];if(sel)S.sel=sel.id;
+  const hist=sel?vd(sel).slice().reverse():[];
+  const sl={};for(const s of SITES)sl[s]=siteLast(s);const sug=siteSuggest();
+  return header('Vials')+`
+  <div class="vgrid" style="margin-top:10px">${S.vials.map(vialCard).join('')}</div>
+  <button class="btn ghost wide" style="margin-top:8px" id="addv">+ Add a vial</button>
+  ${sel?`<h2>Estimated levels</h2>
+  <div class="card"><div class="chips" id="selc">${S.vials.map(v=>`<button class="chip ${v.id===sel.id?'on':''}" data-sel="${v.id}"><span class="bullet" style="display:inline-block;width:9px;height:9px;background:${v.color};margin-right:7px;vertical-align:1px"></span>${esc(v.name)}</button>`).join('')}</div>
+  <div class="pct" id="pct"></div>
+  <svg class="chart" id="chart" role="img" aria-label="Estimated level over time"></svg>
+  <div class="seg" style="margin-top:10px">${['1W','1M','3M','ALL'].map(r=>`<button class="${S.range===r?'on':''}" data-range="${r}">${r}</button>`).join('')}</div>
+  <p class="small mute" style="margin:12px 0 0">Estimated from your logged doses and a ${fmt(sel.hl,1)}-hour half-life. The dotted line shows your next doses if you stay on schedule. It's a guide, not a blood test.</p></div>
+  <h2>Injection sites</h2>
+  <div class="card"><p class="small mute" style="margin:0 0 12px">Rotating sites helps avoid soreness. Next suggested: <b style="color:var(--acc)">${sug}</b></p><div class="sites">${SITES.map(s=>`<div class="site ${s===sug?'sug':''}">${s}<small>${sl[s]?'Last: '+dstr(sl[s]):'Not used yet'}${s===sug?' · next':''}</small></div>`).join('')}</div></div>
+  <h2>${esc(sel.name)} history <span class="small mute">${hist.length} doses</span></h2>
+  <div class="card list">${hist.length?hist.slice(0,S.histAll?1e9:40).map(d=>`<button class="li" data-dose="${d.id}"><div class="grow"><b>${showDose(d.mg,sel.unit)}</b><div class="small mute">${tstr(d.t)}${d.site?' · '+d.site:''}</div></div><span class="mute small">Edit</span></button>`).join('')+(hist.length>40&&!S.histAll?`<button class="li" id="hist-all" style="justify-content:center;color:var(--acc);font-weight:800">Show all ${hist.length} doses</button>`:''):`<div class="empty"><b>No doses yet</b>Tap the + button to log your first one.</div>`}</div>`:`<div class="card empty" style="margin-top:12px"><b>No vials yet</b>Add one to start tracking.</div>`}`;
+}
+
+function calc(){const c=S.calc||(S.calc={mg:5,vu:'mg',ml:2,dose:250,unit:'mcg',syr:100,ipm:3});if(!c.vu)c.vu='mg';if(!c.ipm)c.ipm=3;
+  const mix=(c.vu==='IU')!==(c.unit==='IU');
+  return header('Dose calculator')+`<p class="mute small" style="margin:0 0 12px">Works out strength (mg or IU per ml) and exactly how many units to draw on an insulin syringe (U-100).</p>
+  <div class="card">
+  <label for="c-mg" style="margin-top:0">Powder in the vial</label><div class="two"><input id="c-mg" inputmode="decimal" value="${esc(c.mg)}"><div class="seg">${['mg','IU'].map(u=>`<button class="${c.vu===u?'on':''}" data-cvu="${u}">${u}</button>`).join('')}</div></div>
+  <label for="c-ml">Water (BAC water) added</label><div class="inu"><input id="c-ml" inputmode="decimal" value="${esc(c.ml)}"><span>ml</span></div>
+  <label for="c-dose">Dose you want</label><div class="two"><input id="c-dose" inputmode="decimal" value="${esc(c.dose)}"><div class="seg">${['mcg','mg','IU'].map(u=>`<button class="${c.unit===u?'on':''}" data-cunit="${u}">${u}</button>`).join('')}</div></div>
+  ${mix?`<label for="c-ipm">IU per mg</label><div class="inu"><input id="c-ipm" inputmode="decimal" value="${esc(c.ipm)}"><span>IU/mg</span></div><p class="small mute" style="margin:6px 0 0">Needed because the vial and dose use different units. HGH is commonly 3 IU per mg. Check your label.</p>`:''}
+  <div class="lab">Syringe size</div><div class="seg">${[30,50,100].map(s=>`<button class="${c.syr===s?'on':''}" data-syr="${s}">${s} units</button>`).join('')}</div>
+  <div class="callout" id="cout"></div></div>
+  <h2>Quick guide</h2><div class="card small" style="line-height:1.65"><b>1 ml = 100 units</b> on a U-100 insulin syringe.<br><b>1 mg = 1,000 mcg.</b><br>More water = weaker mix = more units per dose (easier to measure small doses).<br><span class="mute">Always check against your vial's label before you draw up.</span></div>`}
+function calcOut(){const c=S.calc,o=$('#cout');if(!o)return;const amt=num(c.mg),ml=num(c.ml),x=num(c.dose),ipm=num(c.ipm);
+  const mix=(c.vu==='IU')!==(c.unit==='IU');
+  if(!(amt>0&&ml>0&&x>0)||(mix&&!(ipm>0))){o.innerHTML='<div class="d mute">Fill in all the numbers to see your units.</div>';return}
+  let dose;if(c.vu==='IU')dose=c.unit==='IU'?x:(c.unit==='mg'?x:x/1000)*ipm;else dose=c.unit==='IU'?x/ipm:c.unit==='mg'?x:x/1000;
+  const vu=c.vu,cc=amt/ml,vol=dose/cc,u=vol*100,per=Math.floor(amt/dose+1e-9),over=u>c.syr,ten=cc*0.1;
+  const tenTxt=vu==='mg'?(ten<1?fmt(ten*1000,1)+' mcg':fmt(ten,3)+' mg'):fmt(ten,2)+' IU';
+  o.innerHTML=`<div class="k">Draw up to</div><b>${fmt(u,1)} units</b><div class="d">${fmt(vol,3)} ml of mix</div>
+  <div class="syr"><i style="width:${Math.min(100,u/c.syr*100).toFixed(1)}%"></i></div><div class="ticks">${(c.syr===30?[0,1/3,2/3,1]:[0,.25,.5,.75,1]).map(f=>`<span>${fmt(c.syr*f,1)}</span>`).join('')}</div>
+  <div class="tiles" style="margin-top:14px"><div class="tile" style="padding:12px"><b style="font-size:20px">${fmt(cc,3)}</b><span>${vu} per ml</span></div><div class="tile" style="padding:12px"><b style="font-size:20px">${tenTxt}</b><span>per 10 units</span></div><div class="tile" style="padding:12px"><b style="font-size:20px">${per}</b><span>${per===1?'dose':'doses'} per vial</span></div></div>
+  ${vol>ml?`<p style="color:var(--bad);font-weight:800;margin:12px 0 0">That's more than the whole vial (${fmt(ml,2)} ml). Check the dose unit (mcg vs mg).</p>`:over?`<p style="color:var(--bad);font-weight:800;margin:12px 0 0">That's more than a ${c.syr}-unit syringe holds. Use a bigger syringe or split it.</p>`:''}${u<2&&!over?`<p style="color:var(--warn);font-weight:800;margin:12px 0 0">Under 2 units is hard to measure accurately. Adding more water makes it easier.</p>`:''}`}
+
+function health(){const w=[...S.weights].sort((a,b)=>a.t-b.t),f=w[0],l=w[w.length-1],ch=f&&l?wConv(l.kg)-wConv(f.kg):0,u=wUnit();
+  const ck=S.draft||(S.draft={mood:0,tags:[]});
+  return header('Health')+`
+  <h2>Weight</h2>
+  <div class="card">${w.length?`<div class="row"><div class="grow"><div style="font-size:32px;font-weight:700;line-height:1;letter-spacing:-.03em">${fmt(wConv(l.kg),1)}<span style="font-size:16px" class="mute"> ${u}</span></div><div class="small mute" style="margin-top:6px">Since ${dstr(f.t)}: <b style="color:${ch<=0?'var(--ok)':'var(--warn)'}">${ch>0?'+':ch<0?'−':''}${fmt(Math.abs(ch),1)} ${u}</b></div></div></div><svg class="wchart" id="wchart" role="img" aria-label="Weight over time"></svg>`:`<div class="empty" style="padding-top:6px"><b>No weigh-ins yet</b>Add one below.</div>`}
+  <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;margin-top:12px"><div class="inu"><input id="w-kg" inputmode="decimal" placeholder="e.g. 88.5" aria-label="Weight"><span>${u}</span></div><button class="btn" id="w-add">Add</button></div></div>
+  <h2>Daily check-in</h2>
+  <div class="card"><div class="lab" style="margin-top:0">How do you feel?</div><div class="moods">${MOODS.map((m,i)=>`<button class="${ck.mood===i+1?'on':''}" data-mood="${i+1}">${i+1}<small>${m}</small></button>`).join('')}</div>
+  <div class="lab">Anything to note?</div><div class="cols" style="gap:8px">${TAGS.map(t=>`<button class="chip ${ck.tags.includes(t)?'on':''}" data-ctag="${esc(t)}">${t}</button>`).join('')}</div>
+  <textarea id="n-txt" style="margin-top:12px" placeholder="Sleep, appetite, energy, training…" aria-label="Notes">${esc(ck.text||'')}</textarea>
+  <button class="btn wide" style="margin-top:12px" id="n-add">Save check-in</button></div>
+  ${S.checks.length?`<h2>Recent check-ins</h2><div class="card list">${[...S.checks].sort((a,b)=>b.t-a.t).slice(0,20).map(n=>`<div class="li" style="align-items:flex-start"><div class="grow"><div class="small mute">${tstr(n.t)}</div>${n.mood?`<b>${n.mood}/5 · ${MOODS[n.mood-1]}</b>`:''}${n.tags&&n.tags.length?`<div class="cols" style="gap:5px;margin:4px 0">${n.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}${n.text?`<div>${esc(n.text)}</div>`:''}</div><button class="del" data-delc="${n.id}" aria-label="Delete check-in">${ic('close',16)}</button></div>`).join('')}</div>`:''}
+  ${w.length?`<h2>Weigh-ins</h2><div class="card list">${w.slice().reverse().slice(0,30).map(x=>`<div class="li"><div class="grow">${dstr(x.t)}</div><b>${fmt(wConv(x.kg),1)} ${u}</b><button class="del" data-delw="${x.id}" aria-label="Delete weigh-in">${ic('close',16)}</button></div>`).join('')}</div>`:''}`}
+
+function skinCards(){return SKINS.map(([k,n,d,bg,ac,ink])=>`<button class="skin ${S.set.skin===k?'on':''}" data-skin="${k}"><div class="pv" style="background:${bg};border:1px solid ${k==='glacier'?'#dce1ea':'#ffffff1a'}"><i style="background:${ac}"></i><u style="background:${ink}"></u></div><b>${n}</b><span>${d}</span></button>`).join('')}
+function me(){const ago=store.last?Math.round((Date.now()-store.last)/1000):null,inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  return header('Me')+`
+  <h2>Colour theme</h2><div class="skins">${skinCards()}</div>
+  <h2>Dose reminders</h2><div class="card"><p class="small mute" style="margin:0 0 10px">Adds each vial's schedule to your phone's Calendar with an alert, so you're reminded even when the app is closed.</p>
+  <div class="lab" style="margin-top:0">Alert me</div><div class="seg">${[[0,'At dose time'],[15,'15 min before'],[60,'1 hr before']].map(([v,l])=>`<button class="${+S.set.lead===v?'on':''}" data-lead="${v}">${l}</button>`).join('')}</div>
+  <div class="lab">Alert text on the lock screen</div><div class="seg">${[[true,'"Dose reminder"'],[false,'Show the name']].map(([v,l])=>`<button class="${S.set.discreet===v?'on':''}" data-disc="${v}">${l}</button>`).join('')}</div>
+  <button class="btn wide" style="margin-top:12px" id="rem-all">${ic('drop',16)}Add all reminders to Calendar</button>
+  <p class="small mute" style="margin:8px 2px 0">Changed a schedule? Just add reminders again and they'll update. If Calendar doesn't open from the home-screen app, open this page in Safari and tap the button there.</p></div>
+  <h2>Units</h2><div class="card"><div class="lab" style="margin-top:0">Weight</div><div class="seg">${['kg','lb'].map(u=>`<button class="${S.set.wu===u?'on':''}" data-wu="${u}">${u}</button>`).join('')}</div></div>
+  <h2>Your data</h2>
+  <div class="card"><div class="status"><span class="bullet" style="background:${store.ls||store.idb?'var(--ok)':'var(--bad)'}"></span><div><b>${store.ls||store.idb?'Saved on this phone':'Saving is blocked in this browser'}</b><div class="small mute">${store.ls&&store.idb?'Two copies kept (auto-saved after every change)':store.ls||store.idb?'One copy kept':'Use Copy backup below'}${ago!==null?' · last saved '+(ago<60?'just now':Math.round(ago/60)+' min ago'):''}${store.persisted?' · protected from clean-up':''}</div></div></div>
+  ${inst?'':`<p class="small" style="margin:14px 0 0;color:var(--warn);font-weight:700">Add Dose Tracker to your home screen so your phone never clears your data (see below).</p>`}
+  <button class="btn wide" style="margin-top:16px" id="bk-copy">Copy backup</button>
+  ${inFrame?'':'<button class="btn ghost wide" style="margin-top:10px" id="bk-file">Download backup file</button>'}
+  <label for="bk-in">Restore a backup</label><textarea id="bk-in" placeholder="Paste your backup here"></textarea>
+  <div class="two" style="margin-top:10px"><button class="btn ghost" id="bk-load">Restore</button><label class="btn ghost" style="margin:0;color:var(--ink);font-size:17px" for="bk-up">Open file</label></div><input type="file" id="bk-up" accept=".json,application/json,text/plain" style="display:none"></div>
+  <h2>Install on your phone</h2><div class="card" style="line-height:1.6"><b>iPhone:</b> open Dose Tracker in Safari, tap the Share button, then <b>Add to Home Screen</b>.<br><b>Android:</b> tap the ⋮ menu in Chrome, then <b>Install app</b>.<br><span class="mute small">It then opens full-screen, works offline and keeps your data safe.</span></div>
+  <h2>Start fresh</h2><div class="card">${S.sample?'<button class="btn wide" id="clr">Clear sample data and start my log</button>':''}<button class="btn danger wide" style="margin-top:${S.sample?10:0}px" id="wipe">Delete everything</button></div>
+  <h2>About</h2><a class="card pwr" href="https://provexalabs.co.uk" target="_blank" rel="noopener"><span class="logo">${LOGO}</span><span class="grow"><b>Powered by Provexa</b><span class="small mute" style="display:block">provexalabs.co.uk</span></span><span class="mute" aria-hidden="true">›</span></a>
+  <div class="card" style="margin-top:12px"><p class="small mute" style="margin:0">Dose Tracker is a personal log and calculator. It doesn't give medical advice or recommend doses, and level graphs are estimates, not test results. Speak to a qualified professional about anything you take. Version 3.0</p></div>`}
+
+const VIEWS={home,protocol,calc,health,me};
+function applySkin(){document.documentElement.dataset.skin=S.set.skin;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(SKINS.find(s=>s[0]===S.set.skin)||SKINS[0])[3];const sb=document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');if(sb)sb.content=S.set.skin==='glacier'?'default':'black-translucent'}
+function render(){applySkin();const sh=$('.shelf'),sl=sh?sh.scrollLeft:0;$('#view').innerHTML=S.started?VIEWS[S.tab]():welcome();renderTabs();
+  if(S.started){if(S.tab==='protocol')drawChart();if(S.tab==='home')drawSpark();if(S.tab==='calc')calcOut();if(S.tab==='health')drawW()}const sh2=$('.shelf');if(sh2)sh2.scrollLeft=sl}
+
+/* ============ charts ============ */
+function level(v,t,ds){const ke=Math.LN2/(v.hl*H),ka=Math.LN2/(Math.max(v.hl/8,.1)*H);let c=0;for(const d of ds){const dt=t-d.t;if(dt<=0)continue;c+=d.mg*ka/(ka-ke)*(Math.exp(-ke*dt)-Math.exp(-ka*dt))}return c}
+function series(v,days,W){const now=Date.now(),ds=vd(v);const first=ds[0]?ds[0].t:now;
+  const ahead=Math.min(14,Math.max(1.5,days*.2))*D,t0=now-days*D,t1=now+ahead;
+  const fut=[];const l=ds.length?ds[ds.length-1].t:now;if(v.active!==false)for(let n=l+v.every*D;n<t1;n+=v.every*D)fut.push({mg:v.dose,t:n});
+  const N=Math.min(500,Math.max(140,Math.round(W*1.2))),pts=[];for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N;pts.push([t,level(v,t,t<=now?ds:ds.concat(fut))])}
+  const cur=level(v,now,ds),mx=Math.max(1e-12,...pts.map(p=>p[1]),cur);return {pts,cur,mx,t0,t1,now}}
+function drawChart(){const svg=$('#chart'),v=vById(S.sel);if(!svg||!v)return;
+  const on=document.querySelector('#selc .on');if(on){const p=on.parentElement;p.scrollLeft=on.offsetLeft-p.clientWidth/2+on.clientWidth/2}
+  if(!vd(v).length){svg.innerHTML='';svg.style.height='0';$('#pct').innerHTML=`<span>Log your first ${esc(v.name)} dose to see the graph.</span>`;return}
+  svg.style.height='';const W=(svg.getBoundingClientRect().width||svg.parentNode.getBoundingClientRect().width||320),Hh=180,pt=26,pb=28;
+  const ds=vd(v),first=ds[0].t,days={'1W':7,'1M':30,'3M':90,ALL:Math.max(7,(Date.now()-first)/D+1)}[S.range];
+  const {pts,cur,mx,t0,t1,now}=series(v,days,W);
+  const X=t=>4+(t-t0)/(t1-t0)*(W-8),Y=c=>pt+(1-c/mx/1.06)*(Hh-pt-pb);
+  const past=pts.filter(p=>p[0]<=now),futp=pts.filter(p=>p[0]>=now);
+  const path=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+  const area=past.length>1?path(past)+`L${X(past[past.length-1][0]).toFixed(1)} ${Hh-pb}L${X(past[0][0]).toFixed(1)} ${Hh-pb}Z`:'';
+  const tk=[];for(let i=0;i<4;i++){const t=t0+(t1-t0)*(i+.5)/4;tk.push(`<text x="${X(t).toFixed(1)}" y="${Hh-6}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" opacity=".5">${dstr(t)}</text>`)}
+  const grid=[.25,.5,.75,1].map(f=>`<line x1="4" x2="${W-4}" y1="${Y(mx*f).toFixed(1)}" y2="${Y(mx*f).toFixed(1)}" stroke="currentColor" stroke-opacity=".07"/>`).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  svg.innerHTML=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v.color}" stop-opacity=".45"/><stop offset="1" stop-color="${v.color}" stop-opacity="0"/></linearGradient></defs>${grid}
+  <path d="${area}" fill="url(#gf)"/><path d="${path(past)}" fill="none" stroke="${v.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="${path(futp)}" fill="none" stroke="${v.color}" stroke-width="2.6" stroke-dasharray="2 6" stroke-linecap="round" opacity=".85"/>
+  <line x1="${X(now).toFixed(1)}" x2="${X(now).toFixed(1)}" y1="${pt-4}" y2="${Hh-pb}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="3 4"/>
+  <circle cx="${X(now).toFixed(1)}" cy="${Y(cur).toFixed(1)}" r="11" fill="${v.color}" opacity=".25"/><circle cx="${X(now).toFixed(1)}" cy="${Y(cur).toFixed(1)}" r="6" fill="${v.color}" stroke="var(--card)" stroke-width="3"/>
+  <text x="${Math.min(W-24,Math.max(24,X(now))).toFixed(1)}" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor" opacity=".65">Now</text>${tk.join('')}`;
+  $('#pct').innerHTML=`<b style="color:${v.color}">${Math.round(cur/mx*100)}%</b><span>of peak · about ${showDose(cur,v.unit)} active (estimate)</span>`}
+function drawSpark(){const svg=$('#spark');if(!svg)return;const v=vById(svg.dataset.v);if(!v)return;const W=(svg.getBoundingClientRect().width||svg.parentNode.getBoundingClientRect().width||320),Hh=56;
+  const {pts,cur,mx,t0,t1,now}=series(v,30,W);const X=t=>(t-t0)/(t1-t0)*W,Y=c=>6+(1-c/mx/1.05)*(Hh-10);
+  const past=pts.filter(p=>p[0]<=now),futp=pts.filter(p=>p[0]>=now),path=a=>a.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  svg.innerHTML=`<defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${v.color}" stop-opacity=".4"/><stop offset="1" stop-color="${v.color}" stop-opacity="0"/></linearGradient></defs><path d="${path(past)}L${X(now)} ${Hh}L0 ${Hh}Z" fill="url(#gs)"/><path d="${path(past)}" fill="none" stroke="${v.color}" stroke-width="2.6" stroke-linejoin="round"/><path d="${path(futp)}" fill="none" stroke="${v.color}" stroke-width="2.2" stroke-dasharray="2 5" stroke-linecap="round"/><circle cx="${X(now)}" cy="${Y(cur)}" r="5" fill="${v.color}" stroke="var(--card)" stroke-width="2.5"/>`;
+  const p=$('#sparkpct');if(p)p.textContent=Math.round(cur/mx*100)+'% of peak'}
+function drawW(){const svg=$('#wchart');if(!svg)return;const w=[...S.weights].sort((a,b)=>a.t-b.t);if(w.length<2){svg.style.display='none';return}
+  const W=(svg.getBoundingClientRect().width||svg.parentNode.getBoundingClientRect().width||320),Hh=140,p=14,pb=24,vals=w.map(x=>wConv(x.kg)),lo=Math.min(...vals)-1,hi=Math.max(...vals)+1,t0=w[0].t,t1=Math.max(w[w.length-1].t,t0+1);
+  const X=t=>p+(t-t0)/(t1-t0)*(W-2*p),Y=k=>p+(hi-k)/(hi-lo)*(Hh-p-pb),pts=w.map((x,i)=>[X(x.t),Y(vals[i])]);
+  const line=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+  svg.innerHTML=`<defs><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".3"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path d="${line}L${pts[pts.length-1][0]} ${Hh-pb}L${pts[0][0]} ${Hh-pb}Z" fill="url(#gw)"/><path d="${line}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="4" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`).join('')}
+  <text x="${p}" y="${Hh-6}" font-size="12" font-weight="700" fill="currentColor" opacity=".5">${dstr(t0)}</text><text x="${W-p}" y="${Hh-6}" text-anchor="end" font-size="12" font-weight="700" fill="currentColor" opacity=".5">${dstr(t1)}</text>`}
+
+/* ============ sheets ============ */
+let sheetCtx={},lockY=0;
+const open=(h,ctx={})=>{sheetCtx=ctx;$('#pn').innerHTML='<div class="grab"></div>'+h;$('#sheet').classList.add('open');lockY=scrollY;document.body.style.cssText=`position:fixed;top:${-lockY}px;left:0;right:0;overflow:hidden`};
+const close=()=>{if(!$('#sheet').classList.contains('open'))return;$('#sheet').classList.remove('open');document.body.style.cssText='';scrollTo(0,lockY)};
+const shead=t=>`<div class="shead"><h1>${t}</h1><button class="iconbtn" data-close aria-label="Close">${ic('close',18)}</button></div>`;
+function logSheet(vid,doseId){
+  const act=active();if(!S.vials.length){vialSheet();return}
+  const ed=doseId?S.doses.find(d=>d.id===doseId):null;
+  const v=ed?vById(ed.vid):vById(vid)||[...act].sort((a,b)=>(nextDue(a)??0)-(nextDue(b)??0))[0]||S.vials[0];
+  const site=ed?ed.site||'':siteSuggest();
+  open(shead(ed?'Edit dose':'Log a dose')+`
+  <div class="lab">Vial</div><div class="vpick" id="l-v">${(ed?S.vials:act.length?act:S.vials).map(x=>`<button class="${x.id===v.id?'on':''}" data-lv="${x.id}"><span class="bullet" style="background:${x.color}"></span>${esc(x.name)}</button>`).join('')}</div>
+  <label for="l-mg">Dose</label><div class="inu"><input id="l-mg" inputmode="decimal" value="${fromMg(ed?ed.mg:v.dose,v.unit)}"><span id="l-u">${v.unit}</span></div>
+  <label for="l-t">When</label><input id="l-t" type="datetime-local" value="${localISO(ed?ed.t:Date.now())}">
+  <div class="lab">Injection site <span class="small" style="font-weight:600">(suggested: ${siteSuggest()})</span></div><div class="sites" id="l-s">${SITES.map(s=>`<button class="site ${s===site?'on':''} ${s===siteSuggest()?'sug':''}" data-site="${s}">${s}<small>${siteLast(s)?'Last: '+dstr(siteLast(s)):'Not used yet'}</small></button>`).join('')}</div>
+  <div class="callout" id="l-out"></div>
+  <button class="btn wide" style="margin-top:18px" id="l-save">${ed?'Save changes':'Save dose'}</button>
+  ${ed?`<button class="btn danger wide" style="margin-top:10px" id="l-del">Delete this dose</button>`:''}`,{vid:v.id,site,doseId:ed?ed.id:null});lOut()}
+function lOut(){const v=vById(sheetCtx.vid),x=num($('#l-mg').value),o=$('#l-out');if(!v||!o)return;
+  if(!(x>0)){o.innerHTML='<div class="d mute">Enter a dose.</div>';return}
+  const mg=toMg(x,v.unit),ed=sheetCtx.doseId?S.doses.find(d=>d.id===sheetCtx.doseId):null,after=left(v)+(ed&&ed.vid===v.id&&(ed.c||ed.t)>=(v.reset||0)?ed.mg:0)-mg;
+  o.innerHTML=(conc(v)?`<div class="k">Draw up to</div><b>${fmt(units(v,mg),1)} units</b><div class="d">${fmt(mg/conc(v),3)} ml · `:`<div class="d">`)+`${after<0?'<span style="color:var(--bad)">More than is left in this vial</span>':fmt(after,3)+' '+bu(v)+' left after this'}</div>`}
+function vialSheet(id){const v=vById(id)||{id:'',name:'',total:'',water:'',hl:24,dose:'',unit:'mg',every:7,color:COL[S.vials.length%COL.length],mixed:Date.now(),shelf:28,active:true};
+  open(shead(id?'Edit vial':'New vial')+`
+  <label for="v-pre" style="margin-top:6px">Compound</label><select id="v-pre">${PRE.map(([n])=>`<option ${n===v.name?'selected':''}>${n}</option>`).join('')}</select>
+  <label for="v-name">Name (type any peptide or compound)</label><input id="v-name" value="${esc(v.name)}" placeholder="e.g. MOTS-c, Semax, NAD+" maxlength="40">
+  <div class="two"><div><label for="v-total">Amount in vial</label><div class="inu"><input id="v-total" inputmode="decimal" value="${v.total}"><span id="v-tu">${bu(v)}</span></div></div><div><label for="v-water">Liquid in vial</label><div class="inu"><input id="v-water" inputmode="decimal" value="${v.water||''}" placeholder="0"><span>ml</span></div></div></div>
+  <div class="lab">Dose unit</div><div class="seg" id="v-unit">${['mcg','mg','IU'].map(u=>`<button class="${v.unit===u?'on':''}" data-vunit="${u}">${u}</button>`).join('')}</div>
+  <div class="two"><div><label for="v-dose">Usual dose</label><div class="inu"><input id="v-dose" inputmode="decimal" value="${v.dose?fromMg(v.dose,v.unit):''}"><span id="v-du">${v.unit}</span></div></div><div><label for="v-every">Every</label><div class="inu"><input id="v-every" inputmode="decimal" value="${v.every}"><span>days</span></div></div></div>
+  <div class="two"><div><label for="v-mixed">Mixed on</label><input id="v-mixed" type="date" value="${v.mixed?localISO(v.mixed).slice(0,10):''}"></div><div><label for="v-shelf">Use within</label><div class="inu"><input id="v-shelf" inputmode="numeric" value="${v.shelf}"><span>days</span></div></div></div>
+  <label for="v-hl">Half-life</label><div class="inu"><input id="v-hl" inputmode="decimal" value="${v.hl}"><span>hours</span></div><p class="small mute" style="margin:6px 0 0">Filled in roughly from published figures when you pick a compound. Used for the levels graph only. Change it if yours differs.</p>
+  <div class="lab">Colour</div><div class="cols">${COL.map(c=>`<button class="sw ${c===v.color?'on':''}" style="background:${c}" data-col="${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
+  <button class="btn wide" style="margin-top:24px" id="v-save">Save vial</button>
+  ${id?`<button class="btn ghost wide" style="margin-top:10px" id="rem-v">Add reminders to Calendar</button><button class="btn ghost wide" style="margin-top:10px" id="v-new">Start a fresh vial (refill)</button><button class="btn ghost wide" style="margin-top:10px" id="v-pause">${v.active===false?'Resume this vial':'Pause this vial'}</button><button class="btn danger wide" style="margin-top:10px" id="v-del">Delete vial</button>`:''}`,{id:v.id,color:v.color,unit:v.unit});}
+
+/* ============ calendar reminders ============ */
+const SITE='https://tracker.provexalabs.co.uk/app/';
+const icsEsc=x=>String(x).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+const icsDate=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+const fold=l=>{const o=[];while(l.length>74){o.push(l.slice(0,74));l=' '+l.slice(74)}o.push(l);return o.join('\r\n')};
+function remStart(v){const now=Date.now();let n=nextDue(v);if(n===null){const d=new Date(now+H);d.setMinutes(0,0,0);return d.getTime()}const st=v.every*D;while(n<now)n+=st;return n}
+const icsLocal=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`};
+function icsEvents(v){const e=+v.every;let k=1;while(k<=6&&Math.abs(k*e-Math.round(k*e))>1e-6)k++;
+  if(k>6)return [icsEvent(v,remStart(v),`FREQ=HOURLY;INTERVAL=${Math.round(e*24)}`,0)];
+  const per=Math.round(k*e),st=remStart(v);return Array.from({length:k},(_,i)=>icsEvent(v,st+i*e*D,`FREQ=DAILY;INTERVAL=${per}`,i))}
+function icsEvent(v,start,rr,i){const lead=+S.set.lead||0;
+  const title=S.set.discreet===false?v.name+' dose':'Dose reminder';
+  const desc=`${v.name}: ${showDose(v.dose,v.unit)}${conc(v)?' ('+fmt(units(v,v.dose),1)+' units)':''}\nLog it in Dose Tracker: ${SITE}`;
+  return ['BEGIN:VEVENT',`UID:${v.id}-${i}@tracker.provexalabs.co.uk`,`DTSTAMP:${icsDate(Date.now())}`,`DTSTART:${icsLocal(start)}`,'DURATION:PT10M',`RRULE:${rr}`,`SUMMARY:${icsEsc(title)}`,`DESCRIPTION:${icsEsc(desc)}`,`URL:${SITE}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(title)}`,lead?`TRIGGER:-PT${lead}M`:'TRIGGER:PT0S','END:VALARM','END:VEVENT'].map(fold).join('\r\n')}
+function buildIcs(list){return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Provexa//Dose Tracker//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Dose reminders',...list.flatMap(icsEvents),'END:VCALENDAR'].join('\r\n')+'\r\n'}
+function addReminders(list){list=list.filter(Boolean);if(!list.length)return toast('No active vials to remind you about');
+  if(inFrame)return toast('Open tracker.provexalabs.co.uk/app to add reminders');
+  const ics=buildIcs(list);
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);
+  else{const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));const a=document.createElement('a');a.href=url;a.download='dose-reminders.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}S.set.remDone=true;toast('Opening Calendar: tap Add All')}
+
+/* ============ events ============ */
+function readVial(){const g=k=>$('#v-'+k).value.trim(),n=k=>num(g(k));const pre=$('#v-pre').value,name=g('name')||(pre!==OTHER?pre:'');
+  if(!name){toast('Give the vial a name');return null}if(!(n('total')>0)){toast('Enter the amount in the vial');return null}if(!(n('dose')>0)){toast('Enter your usual dose');return null}if(!(n('every')>0)){toast('Enter how often (days)');return null}if(!(n('hl')>0)){toast('Enter a half-life');return null}
+  const water=n('water')>0?n('water'):0,mx=g('mixed')?new Date(g('mixed')+'T12:00').getTime():null;
+  const o={name:name.slice(0,40),total:n('total'),water,dose:toMg(n('dose'),sheetCtx.unit),unit:sheetCtx.unit,every:n('every'),hl:n('hl'),color:sheetCtx.color,mixed:isNaN(mx)?null:mx,shelf:n('shelf')>0?Math.round(n('shelf')):28};
+  if(o.dose>o.total){toast('Dose is bigger than the whole vial');return null}return o}
+function download(name,txt){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return true}catch(e){return false}}
+function restore(txt){try{const o=migrate(JSON.parse(txt));if(!o)throw 0;o.started=true;S=o;S.tab='home';saveNow();render();toast('Backup restored');return true}catch(e){toast("That backup didn't look right");return false}}
+function startSample(){const now=Date.now(),v=[
+  {id:'a',name:'GLP-1',total:5,water:2,hl:168,dose:.25,unit:'mg',every:7,color:COL[1],since:56},
+  {id:'b',name:'BPC-157',total:5,water:2,hl:4,dose:.25,unit:'mcg',every:1,color:COL[2],since:13},
+  {id:'c',name:'TRT',total:2000,water:10,hl:192,dose:70,unit:'mg',every:3.5,color:COL[0],since:52}];
+  const doses=[];let si=0;for(const x of v){for(let t=now-x.since*D+3*H;t<now-2*H;t+=x.every*D)doses.push({id:uid(),vid:x.id,mg:x.dose,t:Math.round(t),site:SITES[si++%SITES.length]});x.mixed=now-x.since*D;x.shelf=x.id==='c'?999:28;x.active=true;x.reset=0;delete x.since}
+  v[0].mixed=now-27*D;const weights=[];for(let i=8;i>=0;i--)weights.push({id:uid(),t:now-i*7*D,kg:+(92.6-(8-i)*.45+(i%2?.2:0)).toFixed(1)});
+  S={...S,vials:v,doses,weights,checks:[{id:uid(),t:now-D,mood:4,tags:['Low appetite'],text:'Good session in the gym, slept well.'}],sample:true,started:true,tab:'home',sel:'a'};render()}
+function blankStart(){S={...blank(),set:S.set,started:true,tab:'home'};render()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(!$('#sheet').classList.contains('open')&&!b.closest('#sheet'))freshen();act(b);save()});
+function act(b){const d=b.dataset;
+  if(d.tab){close();S.tab=d.tab;render();scrollTo(0,0)}
+  else if('close' in d)close();
+  else if(d.skin){S.set.skin=d.skin;render()}
+  else if(b.id==='go-own'){blankStart();scrollTo(0,0);vialSheet()}
+  else if(b.id==='go-sample'){startSample();scrollTo(0,0)}
+  else if(b.id==='plus')logSheet();
+  else if(d.log)logSheet(d.log);
+  else if(d.dose)logSheet(null,d.dose);
+  else if(d.vial)vialSheet(d.vial);
+  else if(b.id==='addv')vialSheet();
+  else if(b.id==='hist-all'){S.histAll=true;render()}
+  else if(b.id==='rem-all'){addReminders(active().filter(v=>v.dose>0));render()}
+  else if(b.id==='rem-v'){addReminders([vById(sheetCtx.id)])}
+  else if(d.lead!==undefined){S.set.lead=+d.lead;render()}
+  else if(d.disc!==undefined){S.set.discreet=d.disc==='true';render()}
+  else if(d.sel){S.sel=d.sel;render()}
+  else if(d.range){S.range=d.range;render()}
+  else if(d.syr){S.calc.syr=+d.syr;render()}
+  else if(d.cunit){S.calc.unit=d.cunit;render()}
+  else if(d.cvu){S.calc.vu=d.cvu;render()}
+  else if(d.wu){S.set.wu=d.wu;render()}
+  else if(d.lv){sheetCtx.vid=d.lv;const v=vById(d.lv);$$('#l-v button').forEach(x=>x.classList.toggle('on',x===b));$('#l-mg').value=fromMg(v.dose,v.unit);$('#l-u').textContent=v.unit;lOut()}
+  else if(d.site){sheetCtx.site=d.site;$$('#l-s button').forEach(x=>x.classList.toggle('on',x===b))}
+  else if(d.col){sheetCtx.color=d.col;$$('.sw').forEach(s=>s.classList.toggle('on',s===b))}
+  else if(d.vunit){const old=sheetCtx.unit,x=num($('#v-dose').value);sheetCtx.unit=d.vunit;$$('#v-unit button').forEach(s=>s.classList.toggle('on',s===b));$('#v-du').textContent=d.vunit;$('#v-tu').textContent=d.vunit==='IU'?'IU':'mg';if(x>0&&old!==d.vunit&&old!=='IU'&&d.vunit!=='IU')$('#v-dose').value=fromMg(toMg(x,old),d.vunit)}
+  else if(d.mood){const ck=S.draft;ck.mood=ck.mood===+d.mood?0:+d.mood;$$('.moods button').forEach(x=>x.classList.toggle('on',+x.dataset.mood===ck.mood));save()}
+  else if(d.ctag){const ck=S.draft,i=ck.tags.indexOf(d.ctag);i<0?ck.tags.push(d.ctag):ck.tags.splice(i,1);b.classList.toggle('on');save()}
+  else if(b.id==='l-save'){const v=vById(sheetCtx.vid),x=num($('#l-mg').value),t=new Date($('#l-t').value).getTime();
+    if(!v)return toast('Pick a vial');if(!(x>0))return toast('Enter a dose');if(isNaN(t))return toast('Check the date and time');if(t>Date.now()+D)return toast("That time is more than a day ahead");
+    const rec={vid:v.id,mg:toMg(x,v.unit),t,site:sheetCtx.site||''};
+    const ed0=sheetCtx.doseId?S.doses.find(q=>q.id===sheetCtx.doseId):null,avail=left(v)+(ed0&&ed0.vid===v.id?ed0.mg:0);
+    if((rec.mg>avail+1e-9||rec.mg>v.dose*5||units(v,rec.mg)>100)&&!b.dataset.sure){b.dataset.sure=1;b.textContent='That looks high. Tap again to save anyway';return toast('Double-check that dose')}
+    if(sheetCtx.doseId){Object.assign(S.doses.find(q=>q.id===sheetCtx.doseId),rec);toast('Dose updated')}else{S.doses.push({id:uid(),c:Date.now(),...rec});toast('Dose logged')}
+    S.sel=v.id;close();render()}
+  else if(b.id==='l-del'){if(b.dataset.sure){S.doses=S.doses.filter(q=>q.id!==sheetCtx.doseId);close();render();toast('Dose deleted')}else{b.dataset.sure=1;b.textContent='Tap again to delete'}}
+  else if(b.id==='v-save'){const o=readVial();if(!o)return;
+    const v=vById(sheetCtx.id);if(v)Object.assign(v,o);else{const nv={id:uid(),reset:0,active:true,...o};S.vials.push(nv);S.sel=nv.id}close();render();toast('Vial saved')}
+  else if(b.id==='v-new'){const o=readVial();if(!o)return;const v=vById(sheetCtx.id);Object.assign(v,o);v.reset=Date.now();v.mixed=Date.now();v.active=true;close();render();toast('Fresh vial started')}
+  else if(b.id==='v-pause'){const v=vById(sheetCtx.id);v.active=v.active===false;close();render();toast(v.active?'Vial resumed':'Vial paused')}
+  else if(b.id==='v-del'){if(b.dataset.sure){S.vials=S.vials.filter(x=>x.id!==sheetCtx.id);S.doses=S.doses.filter(x=>x.vid!==sheetCtx.id);if(S.sel===sheetCtx.id)S.sel=S.vials[0]?.id||null;close();render();toast('Vial deleted')}else{b.dataset.sure=1;b.textContent='Tap again: deletes the vial and its doses'}}
+  else if(d.delw||d.delc){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete';return}
+    if(d.delw)S.weights=S.weights.filter(x=>x.id!==d.delw);else S.checks=S.checks.filter(x=>x.id!==d.delc);render();toast('Deleted')}
+  else if(b.id==='w-add'){let x=num($('#w-kg').value);if(S.set.wu==='lb')x=x/2.20462;if(!(x>25&&x<350))return toast('Enter a real weight');S.weights.push({id:uid(),t:Date.now(),kg:+x.toFixed(2)});render();toast('Weigh-in saved')}
+  else if(b.id==='n-add'){const ck=S.draft,t=$('#n-txt').value.trim();if(!ck.mood&&!ck.tags.length&&!t)return toast('Pick how you feel or add a note');S.checks.push({id:uid(),t:Date.now(),mood:ck.mood,tags:ck.tags.slice(),text:t});S.draft={mood:0,tags:[]};render();toast('Check-in saved')}
+  else if(b.id==='bk-copy'){const txt=JSON.stringify(S);const fb=()=>{$('#bk-in').value=txt;$('#bk-in').select();toast('Backup is in the box: copy it')};try{navigator.clipboard.writeText(txt).then(()=>toast('Backup copied'),fb)}catch(x){fb()}}
+  else if(b.id==='bk-file'){if(!download('vialo-backup-'+localISO(Date.now()).slice(0,10)+'.json',JSON.stringify(S)))toast('Use Copy backup instead')}
+  else if(b.id==='bk-load'){let o;try{o=migrate(JSON.parse($('#bk-in').value))}catch(x){}if(!o)return toast("That backup didn't look right");if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Replace with ${o.vials.length} vials, ${o.doses.length} doses? Tap again`;return}restore($('#bk-in').value)}
+  else if(b.id==='clr'){S={...blank(),set:S.set,started:true,tab:'home'};render();vialSheet()}
+  else if(b.id==='wipe'){if(b.dataset.sure){S={...blank(),set:S.set};saveNow();render();toast('All data deleted')}else{b.dataset.sure=1;b.textContent='Tap again to delete everything'}}
+}
+$('#bk').addEventListener('click',close);
+document.addEventListener('change',e=>{if(e.target.id==='bk-up'){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#bk-in').value=r.result;toast('Backup loaded: tap Restore to confirm')};r.readAsText(f)}});
+document.addEventListener('input',e=>{const id=e.target.id;
+  if(id.startsWith('c-')){S.calc[id.slice(2)]=e.target.value;calcOut();save()}
+  else if(id==='l-mg')lOut();
+  else if(id==='n-txt'){S.draft.text=e.target.value;save()}
+  else if(id==='v-name'){const sel=$('#v-pre'),v=e.target.value.trim();if(sel&&sel.value!==OTHER&&v!==sel.value)sel.value=PRE.some(p=>p[0]===v)?v:OTHER}
+  else if(id==='v-pre'){const p=PRE.find(x=>x[0]===e.target.value);if(p&&p[0]!==OTHER){$('#v-hl').value=p[1];const nm=$('#v-name');if(!nm.value.trim()||PRE.some(q=>q[0]===nm.value.trim()))nm.value=p[0];const btn=$(`[data-vunit="${p[2]}"]`);if(btn&&sheetCtx.unit!==p[2])btn.click()}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const ro=new ResizeObserver(()=>{if(!S.started)return;if(S.tab==='protocol')drawChart();if(S.tab==='home')drawSpark();if(S.tab==='health')drawW()});ro.observe(document.body);
+setInterval(()=>{if(S.started&&S.tab==='home'&&!$('#sheet').classList.contains('open'))render()},30e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(!freshen()&&S.started&&!$('#sheet').classList.contains('open'))render()}});
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+load().then(()=>{if(S.started)S.tab='home';render()});
+}
+</script>
+</body>
+</html>

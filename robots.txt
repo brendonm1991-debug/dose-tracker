@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tracker.provexalabs.co.uk/sitemap.xml
